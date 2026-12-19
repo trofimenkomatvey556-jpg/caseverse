@@ -993,8 +993,9 @@ const hms=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%36
 let okUntil=0,checking=false;
 async function isSubscribed(){
  const r=await fetch(SUB_CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?tg.initData:""})});
- if(!r.ok)throw new Error("http "+r.status);
- const j=await r.json();return !!(j&&j.subscribed);
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((j&&j.error)||("http "+r.status));
+ return !!(j&&j.subscribed);
 }
 function showGate(msg){
  $g("result").innerHTML=`${msg}<div class="controls" style="margin-top:12px"><button class="btn" id="subBtn">📢 Подписаться на канал</button><button class="btn green" id="chkBtn">✅ Проверить подписку</button></div>`;
@@ -1006,10 +1007,10 @@ async function attempt(fast,fromCheck){
  if(isStarter()&&left()>0){$g("result").textContent="Следующее открытие стартового кейса через "+hms(left());return}
  if(isStarter()&&SUB_CHECK_URL&&Date.now()>=okUntil){
   checking=true;$g("result").textContent="Проверяем подписку…";
-  let ok=false,err=false;
-  try{ok=await isSubscribed()}catch(e){err=true}
+  let ok=false,err=false,errMsg="";
+  try{ok=await isSubscribed()}catch(e){err=true;errMsg=(e&&e.message)||"сеть"}
   checking=false;
-  if(err){showGate("⚠️ Не удалось проверить подписку. Подпишитесь на канал и нажмите «Проверить подписку». Если ошибка повторяется, откройте игру через Telegram.");return}
+  if(err){showGate("⚠️ Не удалось проверить подписку. Подпишитесь на канал и нажмите «Проверить подписку». Если ошибка повторяется, откройте игру через Telegram.<br><small style=\"opacity:.7\">Код ошибки: "+errMsg+"</small>");return}
   if(!ok){showGate(fromCheck?"❌ Вы не подписаны на канал. Подпишитесь и нажмите «Проверить подписку».":"❌ Вы не подписаны на канал. Чтобы открыть бесплатный кейс, подпишитесь на канал.");return}
   okUntil=Date.now()+OK_TTL;
   if(fromCheck)$g("result").textContent="✅ Подписка подтверждена! Открываем кейс…";
