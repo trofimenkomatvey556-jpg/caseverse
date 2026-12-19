@@ -304,13 +304,12 @@ footer{color:#8da0c8}
   </div>
   <div class="sectionhead inline-drop-head"><h2>Что может выпасть?</h2><small id="inlineChanceCase">Выбери кейс выше</small></div>
   <div class="chancegrid inline-chance-grid" id="caseChanceGrid"></div>
-  <div class="chancenote">Шансы показаны для выбранного кейса и относятся к одному открытию. Все предметы и цены виртуальные.</div>
+  <div class="chancenote">Шансы показаны для выбранного кейса и относятся к одному открытию.</div>
 </section>
 <section id="gamesPage" class="hidden">
   <div id="gameList">
-    <div class="sectionhead"><h2>Игры</h2><small>На виртуальные ⭐</small></div>
+    <div class="sectionhead"><h2>Игры</h2></div>
     <div class="gamelist" id="gameCards"></div>
-    <div class="chancenote">Все ставки и выигрыши — виртуальные звёзды ⭐. Реальных платежей и вывода нет. Баланс общий с кейсами.</div>
   </div>
   <div id="gameView" class="hidden">
     <div class="gtop"><button class="btn secondary" id="gBack">← Назад</button><h2 id="gTitle"></h2><div class="gbal">⭐ <span id="gBal">0</span></div></div>
@@ -335,16 +334,13 @@ footer{color:#8da0c8}
   <p class="sub">Выбери кейс — покажем все возможные предметы, вероятность выпадения и их игровую стоимость.</p>
   <div class="chancecontrols"><select id="chanceCaseSelect" aria-label="Выбрать кейс"></select><span class="pill" id="chanceCount">0 предметов</span><button class="btn" id="chooseDropCase">Выбрать кейс</button></div>
   <div class="chancegrid" id="chanceGrid"></div>
-  <div class="chancenote">Шансы рассчитаны по таблице выпадения этого симулятора. Они относятся к одному открытию и в сумме составляют 100%. Все предметы и цены виртуальные.</div>
+  <div class="chancenote">Шансы рассчитаны по таблице выпадения этого симулятора. Они относятся к одному открытию и в сумме составляют 100%.</div>
   </section>
 </section>
 <section id="upgradePage" class="panel inventory hidden">
   <h2>О CASEVERSE</h2>
-  <p class="sub" style="line-height:1.8">CASEVERSE — браузерный симулятор открытия виртуальных кейсов. Здесь нет реальных платежей, вывода денег или предметов. Баланс и стоимость предметов — игровые значения.</p>
-  <p>🎯 Каждый кейс содержит предметы разных уровней редкости.</p><p>🔪 Ножи — редкие коллекционные виртуальные предметы.</p><p>🎮 Мини-игры: Кено, Лимбо, Плинко, Хай-Лоу и Мины — на виртуальные звёзды, RTP 100%.</p><p>📱 Интерфейс адаптирован для сенсорного управления.</p>
-  <button class="btn secondary" id="resetBtn">Сбросить прогресс</button>
+  <p>🎯 Каждый кейс содержит предметы разных уровней редкости.</p><p>🎮 Мини-игры: Кено, Лимбо, Плинко, Хай-Лоу и Мины — на виртуальные звёзды, RTP 100%.</p><p>📱 Интерфейс адаптирован для сенсорного управления.</p>
 </section>
-<footer>CASEVERSE • Вымышленный игровой симулятор • Не связан с CS2 или другими игровыми издателями</footer>
 </div>
 <script>
 const catalog=[
@@ -512,7 +508,6 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
  ["cases","games","profile","upgrade"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==t.dataset.tab));
  if(t.dataset.tab==="profile"){renderInventory();renderChances();}
 });
-$("resetBtn").onclick=()=>{if(confirm("Точно сбросить весь прогресс?")){state={coins:0,opened:0,inventory:[],best:0,selected:null};save();renderInventory();}};
 renderCases();updateStats();selectCase("starter");
 </script>
 <script>
@@ -982,10 +977,10 @@ renderList();updateStats();
 
 </script>
 <script>
-/* ===== Допуск к кейсам: подписка на канал + проверка через бота; стартовый кейс — раз в 24 часа ===== */
+/* ===== Допуск к бесплатному кейсу: подписка на канал @casevers + проверка через бота; стартовый кейс — раз в 24 часа ===== */
 (function(){
 "use strict";
-const CHANNEL_URL="https://t.me/+2qonaMrtBKw1OTZi";
+const CHANNEL_URL="https://t.me/casevers";
 const SUB_CHECK_URL="https://divine-surf-59a3.matvejtrofimenkov.workers.dev";   // ← адрес бэкенда проверки подписки (файл subscription-check-worker.js). Пусто = проверка выключена
 const OK_TTL=10*60*1000;  // после успешной проверки допуск действует 10 минут, потом проверяем заново
 const COOLDOWN=24*60*60*1000;
@@ -1009,13 +1004,13 @@ function showGate(msg){
 async function attempt(fast,fromCheck){
  if(checking||busy)return;
  if(isStarter()&&left()>0){$g("result").textContent="Следующее открытие стартового кейса через "+hms(left());return}
- if(SUB_CHECK_URL&&Date.now()>=okUntil){
+ if(isStarter()&&SUB_CHECK_URL&&Date.now()>=okUntil){
   checking=true;$g("result").textContent="Проверяем подписку…";
   let ok=false,err=false;
   try{ok=await isSubscribed()}catch(e){err=true}
   checking=false;
-  if(err){$g("result").textContent="Не удалось проверить подписку. Попробуй ещё раз чуть позже.";return}
-  if(!ok){showGate(fromCheck?"Подписка пока не найдена. Подпишись на канал и нажми «Проверить подписку».":"Чтобы открывать кейсы, подпишись на наш канал.");return}
+  if(err){showGate("⚠️ Не удалось проверить подписку. Подпишитесь на канал и нажмите «Проверить подписку». Если ошибка повторяется, откройте игру через Telegram.");return}
+  if(!ok){showGate(fromCheck?"❌ Вы не подписаны на канал. Подпишитесь и нажмите «Проверить подписку».":"❌ Вы не подписаны на канал. Чтобы открыть бесплатный кейс, подпишитесь на канал.");return}
   okUntil=Date.now()+OK_TTL;
   if(fromCheck)$g("result").textContent="✅ Подписка подтверждена! Открываем кейс…";
  }
