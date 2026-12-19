@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#090d18">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>CASEVERSE — Симулятор кейсов</title>
 <style>
 :root{--bg:#090d18;--panel:#111a2b;--panel2:#17243a;--line:#263752;--text:#eef4ff;--muted:#91a2bc;--cyan:#54e5ff;--purple:#b68cff;--gold:#ffcf70;--green:#65e6a5}
@@ -991,8 +992,13 @@ const isStarter=()=>state.selected&&state.selected.id==="starter";
 const left=()=>Math.max(0,(state.starterNext||0)-Date.now());
 const hms=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return[h,m,s%60].map(x=>String(x).padStart(2,"0")).join(":")};
 let okUntil=0,checking=false;
+function getInitData(){
+ try{if(tg&&tg.initData)return tg.initData}catch(e){}
+ try{const h=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");if(h)return h}catch(e){}
+ return "";
+}
 async function isSubscribed(){
- const r=await fetch(SUB_CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?tg.initData:""})});
+ const r=await fetch(SUB_CHECK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:getInitData()})});
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok)throw new Error((j&&j.error)||("http "+r.status));
  return !!(j&&j.subscribed);
