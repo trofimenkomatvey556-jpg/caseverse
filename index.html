@@ -1461,7 +1461,7 @@ sync(state.starterNext?"confirm":undefined);
 /* разовое пополнение тестового баланса только для аккаунта владельца */
 (function(){
  const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
- if(u&&u.id===7082874110&&!state.ownerTopUp){state.ownerTopUp=true;state.coins=10000;save()}
+ if(u&&u.id===7082874110&&!state.ownerTopUp100k){state.ownerTopUp100k=true;state.coins=100000;save()}
 })();
 </script>
 </body></html>
