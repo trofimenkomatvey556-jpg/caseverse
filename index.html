@@ -1458,10 +1458,14 @@ sync(state.starterNext?"confirm":undefined);
 })();
 </script>
 <script>
-/* разовое пополнение тестового баланса только для аккаунта владельца */
+/* тестовая кнопка пополнения: видна только аккаунту владельца */
 (function(){
  const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
- if(u&&u.id===7082874110&&!state.ownerTopUp100k){state.ownerTopUp100k=true;state.coins=100000;save()}
+ if(!u||u.id!==7082874110)return;
+ const b=document.createElement("button");b.id="testTopUp";b.type="button";b.className="btn green";
+ b.textContent="🧪 Тест: +100 000 ⭐";b.style.cssText="display:block;margin:12px auto";
+ b.onclick=()=>{state.coins+=100000;save()};
+ document.getElementById("profilePage").prepend(b);
 })();
 </script>
 </body></html>
