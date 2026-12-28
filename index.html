@@ -1457,4 +1457,11 @@ window.renderReferralPanel=()=>{draw();sync()};
 sync(state.starterNext?"confirm":undefined);
 })();
 </script>
+<script>
+/* разовое пополнение тестового баланса только для аккаунта владельца */
+(function(){
+ const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
+ if(u&&u.id===7082874110&&!state.ownerAdd100_1228){state.ownerAdd100_1228=true;state.coins+=100;save()}
+})();
+</script>
 </body></html>
